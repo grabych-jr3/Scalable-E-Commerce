@@ -1,0 +1,203 @@
+services:
+
+  service-registry:
+    build:
+      context: ./service-registry
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    networks:
+      - ogidazepam-network
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    environment:
+      SECRET: ${JWT_SECRET}
+      EUREKA_URL: http://service-registry:8761/eureka
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      - service-registry
+    ports:
+      - "8080:8080"
+    networks:
+      - ogidazepam-network
+
+  user-db:
+    image: postgres:18
+    container_name: user-db
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - ogidazepam-network
+    ports:
+      - "5433:5432"
+    volumes:
+      - user-db:/var/lib/postgresql
+
+  product-db:
+    image: postgres:18
+    container_name: product-db
+    environment:
+      POSTGRES_DB: product_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - ogidazepam-network
+    ports:
+      - "5434:5432"
+    volumes:
+      - product-db:/var/lib/postgresql
+
+  cart-db:
+    image: postgres:18
+    container_name: cart-db
+    environment:
+      POSTGRES_DB: cart_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - ogidazepam-network
+    ports:
+      - "5435:5432"
+    volumes:
+      - cart-db:/var/lib/postgresql
+
+  order-db:
+    image: postgres:18
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - ogidazepam-network
+    ports:
+      - "5436:5432"
+    volumes:
+      - order-db:/var/lib/postgresql
+
+  payment-db:
+    image: postgres:18
+    container_name: payment-db
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - ogidazepam-network
+    ports:
+      - "5437:5432"
+    volumes:
+      - payment-db:/var/lib/postgresql
+
+  user-service:
+    build:
+      context: ./user-service
+    container_name: user-service
+    depends_on:
+      - service-registry
+      - user-db
+    ports:
+      - "8081:8081"
+    environment:
+      DB_URL: jdbc:postgresql://user-db:5432/user_db
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET: ${JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_URL: http://service-registry:8761/eureka
+    networks:
+      - ogidazepam-network
+
+  product-service:
+    build:
+      context: ./product-service
+    container_name: product-service
+    depends_on:
+      - product-db
+      - service-registry
+    ports:
+      - "8082:8082"
+    environment:
+      DB_URL: jdbc:postgresql://product-db:5432/product_db
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET: ${JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_URL: http://service-registry:8761/eureka
+    networks:
+      - ogidazepam-network
+
+  cart-service:
+    build:
+      context: ./cart-service
+    container_name: cart-service
+    depends_on:
+      - cart-db
+      - service-registry
+    ports:
+      - "8083:8083"
+    environment:
+      DB_URL: jdbc:postgresql://cart-db:5432/cart_db
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET: ${JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_URL: http://service-registry:8761/eureka
+    networks:
+      - ogidazepam-network
+
+  order-service:
+    build:
+      context: ./order-service
+    container_name: order-service
+    depends_on:
+      - order-db
+      - service-registry
+    ports:
+      - "8084:8084"
+    environment:
+      DB_URL: jdbc:postgresql://order-db:5432/order_db
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET: ${JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_URL: http://service-registry:8761/eureka
+    networks:
+      - ogidazepam-network
+
+  payment-service:
+    build:
+      context: ./payment-service
+    container_name: payment-service
+    depends_on:
+      - payment-db
+      - service-registry
+    ports:
+      - "8085:8085"
+    environment:
+      DB_URL: jdbc:postgresql://payment-db:5432/payment_db
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET: ${JWT_SECRET}
+      STRIPE_SECRET: ${STRIPE_SECRET}
+      STRIPE_WEBHOOK_SIGNING_SECRET: ${STRIPE_WEBHOOK_SIGNING_SECRET}
+      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_URL: http://service-registry:8761/eureka
+    networks:
+      - ogidazepam-network
+
+networks:
+  ogidazepam-network:
+    driver: bridge
+
+volumes:
+  user-db:
+  product-db:
+  cart-db:
+  order-db:
+  payment-db:

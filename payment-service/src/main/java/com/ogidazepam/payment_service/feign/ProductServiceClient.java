@@ -18,4 +18,7 @@ public interface ProductServiceClient {
 
     @PostMapping("/internal/products/reduce-quantity")
     void reduceQuantity(@RequestBody Map<Long, Integer> productMap);
+
+    @PostMapping("/internal/products/return-stock")
+    void returnStock(@RequestParam Long orderId);
 }

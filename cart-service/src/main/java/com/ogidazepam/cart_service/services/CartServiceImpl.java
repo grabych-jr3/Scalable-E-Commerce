@@ -98,7 +98,7 @@ public class CartServiceImpl implements CartService{
         Cart cart = cartRepository.findByCustomerName(subject)
                 .orElseThrow(() -> new ResourceNotFoundException("Cart not found"));
 
-        cartItemRepository.deleteAll(cart.getCartItems());
+        cart.getCartItems().clear();
     }
 
     @Override

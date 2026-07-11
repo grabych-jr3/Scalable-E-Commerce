@@ -3,9 +3,11 @@ package com.ogidazepam.order_service.services;
 import com.ogidazepam.order_service.exceptions.CartIsEmptyException;
 import com.ogidazepam.order_service.exceptions.ResourceNotFoundException;
 import com.ogidazepam.order_service.feign.CartServiceClient;
+import com.ogidazepam.order_service.feign.ProductServiceClient;
 import com.ogidazepam.order_service.models.dtos.CartItemData;
 import com.ogidazepam.order_service.models.dtos.OrderItemResponse;
 import com.ogidazepam.order_service.models.dtos.OrderResponse;
+import com.ogidazepam.order_service.models.dtos.ProductReserveRequest;
 import com.ogidazepam.order_service.models.entities.OrderItem;
 import com.ogidazepam.order_service.models.entities.Orders;
 import com.ogidazepam.order_service.models.enums.OrderStatus;
@@ -22,6 +24,7 @@ public class OrdersServiceImpl implements OrdersService{
 
     private final OrdersRepository ordersRepository;
     private final CartServiceClient cartServiceClient;
+    private final ProductServiceClient productServiceClient;
 
     @Override
     public List<OrderResponse> findAllOrders(String subject) {
@@ -72,6 +75,12 @@ public class OrdersServiceImpl implements OrdersService{
         order.setTotalAmount(total_amount);
 
         ordersRepository.save(order);
+
+        List<ProductReserveRequest> requests = orderItems.stream()
+                .map(o -> new ProductReserveRequest(order.getId(), o.getProductId(), o.getQuantity()))
+                .toList();
+
+        productServiceClient.reserve(requests);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.ogidazepam.product_service.controllers;
 
+import com.ogidazepam.product_service.models.dtos.ProductReserveRequest;
 import com.ogidazepam.product_service.models.dtos.ProductResponse;
 import com.ogidazepam.product_service.services.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,12 @@ public class ProductInternalController {
     @PostMapping("/reduce-quantity")
     public ResponseEntity<Void> reduceQuantity(@RequestBody Map<Long, Integer> productMap){
         productService.reduceQuantity(productMap);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @PostMapping("/reserve")
+    public ResponseEntity<Void> reserveProduct(@RequestBody List<ProductReserveRequest> requests){
+        productService.reserveProduct(requests);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 }

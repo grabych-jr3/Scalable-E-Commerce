@@ -28,7 +28,7 @@ public class Cart {
     @Column(unique = true, nullable = false)
     private String customerName;
 
-    @OneToMany(mappedBy = "cart")
+    @OneToMany(mappedBy = "cart", orphanRemoval = true)
     private List<CartItem> cartItems;
 
     @CreationTimestamp

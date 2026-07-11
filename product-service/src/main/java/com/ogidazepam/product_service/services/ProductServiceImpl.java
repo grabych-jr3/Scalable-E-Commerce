@@ -1,14 +1,22 @@
 package com.ogidazepam.product_service.services;
 
+import com.ogidazepam.product_service.exceptions.ProductOutOfStockException;
 import com.ogidazepam.product_service.exceptions.ResourceNotFoundException;
+import com.ogidazepam.product_service.models.enums.ReservationStatus;
 import com.ogidazepam.product_service.models.dtos.ProductRequest;
+import com.ogidazepam.product_service.models.dtos.ProductReserveRequest;
 import com.ogidazepam.product_service.models.dtos.ProductResponse;
+import com.ogidazepam.product_service.models.entities.InventoryReservation;
 import com.ogidazepam.product_service.models.entities.Product;
+import com.ogidazepam.product_service.repositories.InventoryReservationRepository;
 import com.ogidazepam.product_service.repositories.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +25,7 @@ import java.util.Map;
 public class ProductServiceImpl implements ProductService{
 
     private final ProductRepository productRepository;
+    private final InventoryReservationRepository inventoryReservationRepository;
 
     @Override
     public List<ProductResponse> findAllProducts() {
@@ -75,6 +84,39 @@ public class ProductServiceImpl implements ProductService{
         return products.stream()
                 .map(this::toDto)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public void reserveProduct(List<ProductReserveRequest> reserveRequests) {
+        // Each transaction has to obtain locks in the same order
+        reserveRequests.sort(Comparator.comparing(ProductReserveRequest::productId));
+
+        List<InventoryReservation> reservations = new ArrayList<>();
+        for(ProductReserveRequest request : reserveRequests){
+            Product product = productRepository.findByIdWithLock(request.productId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
+            // Перевіряємо кількість товарів
+            if(product.getQuantity() < request.quantity()){
+                throw new ProductOutOfStockException("Not enough items in stock");
+            }
+
+            // Зменшуємо кількість товарів
+            product.setQuantity(product.getQuantity() - request.quantity());
+
+            // Створюємо запис резерву товару
+            InventoryReservation inventoryReservation = InventoryReservation.builder()
+                    .orderId(request.orderId())
+                    .product(product)
+                    .quantity(request.quantity())
+                    .status(ReservationStatus.RESERVED)
+                    .expiresAt(LocalDateTime.now().plusMinutes(15))
+                    .build();
+
+            reservations.add(inventoryReservation);
+        }
+        inventoryReservationRepository.saveAll(reservations);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.ogidazepam.product_service.models.dtos.ProductRequest;
 import com.ogidazepam.product_service.models.dtos.ProductResponse;
 import com.ogidazepam.product_service.models.entities.Product;
 import com.ogidazepam.product_service.repositories.ProductRepository;
+import com.ogidazepam.product_service.services.impl.ProductServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

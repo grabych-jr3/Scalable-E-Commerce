@@ -33,4 +33,10 @@ public class InternalOrderController {
         ordersService.completeOrder(orderId);
         return new ResponseEntity<>(HttpStatus.OK);
     }
+
+    @PostMapping("/fail-order")
+    public ResponseEntity<Void> failOrder(@RequestParam Long orderId){
+        ordersService.failOrder(orderId);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 }

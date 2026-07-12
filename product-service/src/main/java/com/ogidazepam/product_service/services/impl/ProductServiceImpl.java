@@ -1,4 +1,4 @@
-package com.ogidazepam.product_service.services;
+package com.ogidazepam.product_service.services.impl;
 
 import com.ogidazepam.product_service.exceptions.ProductOutOfStockException;
 import com.ogidazepam.product_service.exceptions.ResourceNotFoundException;
@@ -10,6 +10,7 @@ import com.ogidazepam.product_service.models.entities.InventoryReservation;
 import com.ogidazepam.product_service.models.entities.Product;
 import com.ogidazepam.product_service.repositories.InventoryReservationRepository;
 import com.ogidazepam.product_service.repositories.ProductRepository;
+import com.ogidazepam.product_service.services.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +23,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class ProductServiceImpl implements ProductService{
+public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final InventoryReservationRepository inventoryReservationRepository;
@@ -111,7 +112,7 @@ public class ProductServiceImpl implements ProductService{
                     .product(product)
                     .quantity(request.quantity())
                     .status(ReservationStatus.RESERVED)
-                    .expiresAt(LocalDateTime.now().plusMinutes(15))
+                    .expiresAt(LocalDateTime.now().plusMinutes(30))
                     .build();
 
             reservations.add(inventoryReservation);

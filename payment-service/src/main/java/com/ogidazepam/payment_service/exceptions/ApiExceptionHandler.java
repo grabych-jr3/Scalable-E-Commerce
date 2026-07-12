@@ -31,6 +31,13 @@ public class ApiExceptionHandler {
         return new ResponseEntity<>(exceptionModel, status);
     }
 
+    @ExceptionHandler(FailedOrderException.class)
+    public ResponseEntity<ExceptionModel> failedOrderException(FailedOrderException e){
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        ExceptionModel exceptionModel = buildExceptionModel(status, e.getMessage());
+        return new ResponseEntity<>(exceptionModel, status);
+    }
+
     private ExceptionModel buildExceptionModel(HttpStatus status, String message){
         return new ExceptionModel(
                 message,

@@ -1,7 +1,6 @@
 package com.ogidazepam.payment_service.strategies.webhooks;
 
 import com.ogidazepam.payment_service.services.StripeService;
-import com.ogidazepam.payment_service.utils.PaymentCompletionService;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;

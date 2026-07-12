@@ -12,4 +12,5 @@ public interface OrdersService {
     List<OrderItemResponse> getOrderItems(Long orderId);
     String getOrderStatus(Long orderId);
     void completeOrder(Long orderId);
+    void failOrder(Long orderId);
 }

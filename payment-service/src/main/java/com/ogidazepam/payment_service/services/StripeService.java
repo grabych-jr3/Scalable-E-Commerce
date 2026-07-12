@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -25,6 +27,9 @@ public class StripeService {
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setSuccessUrl("http://localhost:8080/success")
                 .setCancelUrl("http://localhost:8080/cancel")
+                .setExpiresAt(
+                        Instant.now().plus(30, ChronoUnit.MINUTES).getEpochSecond()
+                )
                 .putMetadata("orderId", String.valueOf(orderId))
                 .setPaymentIntentData(
                         SessionCreateParams.PaymentIntentData.builder()

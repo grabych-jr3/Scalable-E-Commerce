@@ -6,6 +6,7 @@ import com.ogidazepam.payment_service.feign.ProductServiceClient;
 import com.ogidazepam.payment_service.models.entities.Payment;
 import com.ogidazepam.payment_service.models.enums.PaymentStatus;
 import com.ogidazepam.payment_service.repositories.PaymentRepository;
+import com.ogidazepam.payment_service.strategies.webhooks.PaymentCompletionService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

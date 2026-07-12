@@ -20,4 +20,7 @@ public interface OrderServiceClient {
 
     @PostMapping("/internal/orders/complete-order")
     void completeOrder(@RequestParam Long orderId);
+
+    @PostMapping("/internal/orders/fail-order")
+    void failOrder(@RequestParam Long orderId);
 }

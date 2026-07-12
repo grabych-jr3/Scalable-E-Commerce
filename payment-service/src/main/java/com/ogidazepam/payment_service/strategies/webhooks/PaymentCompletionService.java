@@ -1,4 +1,4 @@
-package com.ogidazepam.payment_service.utils;
+package com.ogidazepam.payment_service.strategies.webhooks;
 
 import com.ogidazepam.payment_service.exceptions.ResourceNotFoundException;
 import com.ogidazepam.payment_service.feign.CartServiceClient;
@@ -10,7 +10,6 @@ import com.ogidazepam.payment_service.repositories.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +28,8 @@ public class PaymentCompletionService {
         payment.setPaymentStatus(PaymentStatus.SUCCESS);
         orderServiceClient.completeOrder(payment.getOrderId());
 
-        cartServiceClient.clearCart();
+        cartServiceClient.clearCart(payment.getCustomerName());
+        productServiceClient.confirmSelling(payment.getOrderId());
     }
 
     @Transactional
@@ -38,5 +38,15 @@ public class PaymentCompletionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
 
         payment.setPaymentStatus(PaymentStatus.FAILED);
+    }
+
+    @Transactional
+    public void handleExpirationEvent(String sessionId) {
+        Payment payment = paymentRepository.findByCheckoutId(sessionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
+
+        payment.setPaymentStatus(PaymentStatus.EXPIRED);
+        orderServiceClient.failOrder(payment.getOrderId());
+        cartServiceClient.clearCart(payment.getCustomerName());
     }
 }

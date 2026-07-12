@@ -1,7 +1,6 @@
 package com.ogidazepam.payment_service.strategies.webhooks;
 
 import com.ogidazepam.payment_service.services.StripeService;
-import com.ogidazepam.payment_service.utils.PaymentCompletionService;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
@@ -46,7 +45,16 @@ public class StripeWebhookHandler implements PaymentWebhookHandler{
                     System.out.println("FAILED");
                     System.out.println("Reason: " + paymentIntent.getLastPaymentError().getMessage());
                 }
+                break;
+            case "checkout.session.expired":
+                Session expiredSession = (Session) event.getDataObjectDeserializer()
+                        .getObject()
+                        .orElse(null);
 
+                if(expiredSession != null){
+                    paymentCompletionService.handleExpirationEvent(expiredSession.getId());
+                }
+                break;
         }
     }
 }

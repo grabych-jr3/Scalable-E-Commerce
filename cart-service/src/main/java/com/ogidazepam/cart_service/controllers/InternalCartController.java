@@ -27,5 +27,11 @@ public class InternalCartController {
         List<CartItemResponse> dtos = cartService.getCartItems(username);
         return new ResponseEntity<>(dtos, HttpStatus.OK);
     }
+
+    @DeleteMapping("/clear-cart")
+    public ResponseEntity<Void> clearCart(@RequestParam String username){
+        cartService.clearCart(username);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
 }
 

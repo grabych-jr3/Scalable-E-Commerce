@@ -2,6 +2,7 @@ package com.ogidazepam.product_service.controllers;
 
 import com.ogidazepam.product_service.models.dtos.ProductReserveRequest;
 import com.ogidazepam.product_service.models.dtos.ProductResponse;
+import com.ogidazepam.product_service.services.InventoryReservationService;
 import com.ogidazepam.product_service.services.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import java.util.Map;
 public class ProductInternalController {
 
     private final ProductService productService;
+    private final InventoryReservationService inventoryReservationService;
 
     @GetMapping("/{id}/get-quantity")
     public ResponseEntity<Integer> getQuantity(@PathVariable Long id){
@@ -41,4 +43,11 @@ public class ProductInternalController {
         productService.reserveProduct(requests);
         return new ResponseEntity<>(HttpStatus.OK);
     }
+
+    @PostMapping("/confirm-selling")
+    public ResponseEntity<Void> confirmSelling(@RequestParam Long orderId){
+        inventoryReservationService.confirmSelling(orderId);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
 }

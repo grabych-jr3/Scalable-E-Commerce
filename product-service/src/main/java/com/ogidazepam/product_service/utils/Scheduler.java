@@ -1,7 +1,5 @@
 package com.ogidazepam.product_service.utils;
 
-import com.ogidazepam.product_service.models.entities.InventoryReservation;
-import com.ogidazepam.product_service.models.entities.Product;
 import com.ogidazepam.product_service.models.enums.ReservationStatus;
 import com.ogidazepam.product_service.repositories.InventoryReservationRepository;
 import com.ogidazepam.product_service.repositories.ProductRepository;
@@ -22,7 +20,7 @@ public class Scheduler {
     private final ProductRepository productRepository;
     private final InventoryReservationRepository inventoryReservationRepository;
 
-    @Scheduled(cron = "0 */15 * * * *")
+    @Scheduled(cron = "0/30 * * * * *")
     @Transactional
     public void processExpiredReservations() {
         productRepository.restockProductQuantity(LocalDateTime.now());

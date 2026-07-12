@@ -4,6 +4,7 @@ import com.ogidazepam.payment_service.feign.OrderServiceClient;
 import com.ogidazepam.payment_service.feign.ProductServiceClient;
 import com.ogidazepam.payment_service.models.dtos.OrderItemData;
 import com.ogidazepam.payment_service.models.dtos.ProductData;
+import com.ogidazepam.payment_service.models.dtos.ProductReserveRequest;
 import com.ogidazepam.payment_service.models.entities.Payment;
 import com.ogidazepam.payment_service.models.enums.PaymentStatus;
 import com.ogidazepam.payment_service.repositories.PaymentRepository;
@@ -46,21 +47,18 @@ public class StripePaymentStrategy implements PaymentStrategy{
 
         List<OrderItemData> orderItemDataList = orderServiceClient.getOrderItems(orderId);
 
-        //* Check for product's stock
-        // 1. Get all productIds from OrderItems
-        List<Long> productIds = orderItemDataList.stream()
-                .map(OrderItemData::productId)
+        //* Reserve products
+        List<ProductReserveRequest> requests = orderItemDataList.stream()
+                .map(o -> new ProductReserveRequest(
+                        orderId,
+                        o.productId(),
+                        o.quantity()
+                ))
                 .toList();
 
-        // 2. Find all products by productIds and store them to the map
-        Map<Long, ProductData> productDataMap = productServiceClient.getSpecifiedProducts(productIds)
-                .stream()
-                .collect(Collectors.toMap(ProductData::id, p -> p));
+        productServiceClient.reserve(requests);
 
-        // 3. Check if each product has enough items in stock
-        orderValidator.validateStock(orderItemDataList, productDataMap);
-
-
+        //* Create session
         Session session = stripeService.createSession(orderId, orderItemDataList);
 
         Payment payment = Payment.builder()

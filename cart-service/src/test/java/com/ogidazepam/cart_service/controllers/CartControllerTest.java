@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -55,7 +56,7 @@ public class CartControllerTest {
                 .build();
 
         this.cartItemResponse = CartItemResponse.builder()
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .id(1L)
                 .productName("productName")

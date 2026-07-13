@@ -60,6 +60,7 @@ public class StripeWebhookHandlerTest {
         // Then
         verify(paymentCompletionService).handleSucceededEvent("session-id");
         verify(paymentCompletionService, never()).handleFailedEvent(anyLong());
+        verify(paymentCompletionService, never()).handleExpirationEvent(anyString());
     }
 
     @Test
@@ -100,5 +101,38 @@ public class StripeWebhookHandlerTest {
                 .handleFailedEvent(Long.parseLong(map.get("orderId")));
         verify(paymentCompletionService, never())
                 .handleSucceededEvent(anyString());
+        verify(paymentCompletionService, never())
+                .handleExpirationEvent(anyString());
+
+    }
+
+    @Test
+    void shouldHandleExpiredPayment() throws SignatureVerificationException {
+        // Given
+        Event event = mock(Event.class);
+        Session session = mock(Session.class);
+
+        when(stripeService.constructEvent(payload, signature))
+                .thenReturn(event);
+
+        when(event.getType())
+                .thenReturn("checkout.session.expired");
+
+        EventDataObjectDeserializer objectDeserializer = mock(EventDataObjectDeserializer.class);
+
+        when(event.getDataObjectDeserializer())
+                .thenReturn(objectDeserializer);
+        when(objectDeserializer.getObject())
+                .thenReturn(Optional.of(session));
+        when(session.getId())
+                .thenReturn("session-id");
+
+        // When
+        stripeWebhookHandler.handleWebhook(payload, signature);
+
+        // Then
+        verify(paymentCompletionService).handleExpirationEvent("session-id");
+        verify(paymentCompletionService, never()).handleFailedEvent(anyLong());
+        verify(paymentCompletionService, never()).handleSucceededEvent(anyString());
     }
 }

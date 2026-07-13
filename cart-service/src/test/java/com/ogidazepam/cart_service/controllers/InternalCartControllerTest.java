@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -42,14 +43,14 @@ public class InternalCartControllerTest {
     @Test
     void shouldFindCartItems() throws Exception {
         CartItemResponse dto1 = CartItemResponse.builder()
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .productId(1L)
                 .productName("name1")
                 .build();
 
         CartItemResponse dto2 = CartItemResponse.builder()
-                .price(10.0)
+                .price(BigDecimal.valueOf(10))
                 .quantity(20)
                 .productId(2L)
                 .productName("name2")

@@ -7,6 +7,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class Orders {
     @NotNull(message = "Total amount is required")
     @DecimalMin(value = "0.0", message = "Total amount can't be negative")
     @Column(name = "total_amount", nullable = false)
-    private Double totalAmount;
+    private BigDecimal totalAmount;
 
     @Column(name = "order_status", length = 2, columnDefinition = "varchar(2)")
     private OrderStatus orderStatus;

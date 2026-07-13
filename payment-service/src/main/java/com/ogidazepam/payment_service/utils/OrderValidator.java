@@ -21,14 +21,4 @@ public class OrderValidator {
             throw new FailedOrderException("Failed order. Please create a new one");
         }
     }
-
-    public void validateStock(List<OrderItemData> items, Map<Long, ProductData> productMap){
-        for (OrderItemData orderItem : items){
-            ProductData product = productMap.get(orderItem.productId());
-
-            if (product.quantity() < orderItem.quantity()){
-                throw new ProductOutOfStockException("Not enough product quantity in the store");
-            }
-        }
-    }
 }

@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -34,14 +35,14 @@ public class InternalOrdersControllerTest {
                 .productName("name1")
                 .productId(1L)
                 .quantity(10)
-                .unitPrice(20.0)
+                .unitPrice(BigDecimal.valueOf(20))
                 .build();
 
         OrderItemResponse dto2 = OrderItemResponse.builder()
                 .productName("name2")
                 .productId(2L)
                 .quantity(20)
-                .unitPrice(10.0)
+                .unitPrice(BigDecimal.valueOf(10))
                 .build();
 
         when(ordersService.getOrderItems(1L)).thenReturn(List.of(dto1, dto2));
@@ -73,6 +74,13 @@ public class InternalOrdersControllerTest {
     void shouldReturn200AndCompleteOrder() throws Exception {
         mockMvc.perform(post("/internal/orders/complete-order")
                         .param("orderId", "1"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldReturn200AndFailOrder() throws Exception {
+        mockMvc.perform(post("/internal/orders/fail-order")
+                .param("orderId", "1"))
                 .andExpect(status().isOk());
     }
 }

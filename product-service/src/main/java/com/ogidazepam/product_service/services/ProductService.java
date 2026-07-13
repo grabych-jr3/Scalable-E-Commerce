@@ -18,5 +18,4 @@ public interface ProductService {
     Integer getQuantity(Long id);
     List<ProductResponse> findSpecifiedProducts(List<Long> ids);
     void reserveProduct(List<ProductReserveRequest> reserveRequests);
-    void reduceQuantity(Map<Long, Integer> quantityMap);
 }

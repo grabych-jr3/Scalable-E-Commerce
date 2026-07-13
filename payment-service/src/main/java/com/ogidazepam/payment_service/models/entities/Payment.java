@@ -10,6 +10,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -43,7 +44,7 @@ public class Payment {
 
     @Min(value = 0, message = "Total amount can't be negative")
     @Column(name = "total_amount", nullable = false)
-    private Long totalAmount;
+    private BigDecimal totalAmount;
 
     @NotBlank(message = "Currency is required")
     @Column(name = "currency", length = 5, nullable = false)

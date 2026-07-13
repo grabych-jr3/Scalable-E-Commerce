@@ -1,26 +1,26 @@
-package com.ogidazepam.product_service.services;
+package com.ogidazepam.product_service.services.impl;
 
+import com.ogidazepam.product_service.exceptions.ProductOutOfStockException;
 import com.ogidazepam.product_service.exceptions.ResourceNotFoundException;
 import com.ogidazepam.product_service.models.dtos.ProductRequest;
+import com.ogidazepam.product_service.models.dtos.ProductReserveRequest;
 import com.ogidazepam.product_service.models.dtos.ProductResponse;
+import com.ogidazepam.product_service.models.entities.InventoryReservation;
 import com.ogidazepam.product_service.models.entities.Product;
+import com.ogidazepam.product_service.models.enums.ReservationStatus;
+import com.ogidazepam.product_service.repositories.InventoryReservationRepository;
 import com.ogidazepam.product_service.repositories.ProductRepository;
-import com.ogidazepam.product_service.services.impl.ProductServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
@@ -29,6 +29,9 @@ public class ProductServiceImplTest {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private InventoryReservationRepository reservationRepository;
 
     @InjectMocks
     private ProductServiceImpl productService;
@@ -44,40 +47,43 @@ public class ProductServiceImplTest {
     @Captor
     private ArgumentCaptor<Product> productArgumentCaptor;
 
+    @Captor
+    private ArgumentCaptor<List<InventoryReservation>> listArgumentCaptor;
+
     @BeforeEach
     void setUp(){
         productRequest = ProductRequest.builder()
                 .name("name1")
                 .description("desc1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
         productResponse1 = ProductResponse.builder()
                 .name("name1")
                 .description("desc1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
         productResponse2 = ProductResponse.builder()
                 .name("name2")
                 .description("desc2")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
         product1 = Product.builder()
                 .name("name1")
                 .description("desc1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
         product2 = Product.builder()
                 .name("name2")
                 .description("desc2")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
     }
@@ -158,7 +164,7 @@ public class ProductServiceImplTest {
         ProductRequest dto = ProductRequest.builder()
                 .name("changedName")
                 .description("changedDescription")
-                .price(10.0)
+                .price(BigDecimal.valueOf(10))
                 .quantity(20)
                 .build();
 
@@ -253,26 +259,124 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    void shouldReduceQuantity(){
+    void shouldReserveProducts(){
         // Given
-        product1.setId(1L);
-        product2.setId(2L);
+        Product product = Product.builder()
+                .id(1L)
+                .quantity(10)
+                .build();
 
-        Map<Long, Integer> quantityMap = new HashMap<>();
-        quantityMap.put(1L, 5);
-        quantityMap.put(2L, 3);
+        ProductReserveRequest request = ProductReserveRequest.builder()
+                .orderId(100L)
+                .productId(1L)
+                .quantity(3)
+                .build();
 
-        List<Product> products = List.of(product1, product2);
-
-        when(productRepository.findAllById(quantityMap.keySet())).thenReturn(products);
+        when(productRepository.findByIdWithLock(1L))
+                .thenReturn(Optional.of(product));
 
         // When
-        productService.reduceQuantity(quantityMap);
+        productService.reserveProduct(new ArrayList<>(List.of(request)));
 
         // Then
-        assertThat(product1.getQuantity()).isEqualTo(5);
-        assertThat(product2.getQuantity()).isEqualTo(7);
+        assertThat(product.getQuantity()).isEqualTo(7);
 
-        verify(productRepository, times(1)).findAllById(quantityMap.keySet());
+        verify(reservationRepository, times(1))
+                .saveAll(listArgumentCaptor.capture());
+
+        List<InventoryReservation> reservations = listArgumentCaptor.getValue();
+
+        assertThat(reservations.size()).isEqualTo(1);
+
+        InventoryReservation inventoryReservation = reservations.getFirst();
+
+        assertThat(inventoryReservation.getOrderId()).isEqualTo(100L);
+        assertThat(inventoryReservation.getQuantity()).isEqualTo(3);
+        assertThat(inventoryReservation.getProduct()).isEqualTo(product);
+        assertThat(inventoryReservation.getStatus()).isEqualTo(ReservationStatus.RESERVED);
+    }
+
+    @Test
+    void shouldThrowException_whenProductNotFound_onReserveProduct(){
+        // Given
+        ProductReserveRequest request = ProductReserveRequest.builder()
+                .orderId(1L)
+                .productId(1L)
+                .quantity(2)
+                .build();
+
+        when(productRepository.findByIdWithLock(1L))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productService.reserveProduct(new ArrayList<>(List.of(request))))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Product not found");
+    }
+
+    @Test
+    void shouldThrowException_whenProductOutOfStock_onReserveProduct(){
+        // Given
+        Product product = Product.builder()
+                .id(1L)
+                .quantity(10)
+                .build();
+
+        ProductReserveRequest request = ProductReserveRequest.builder()
+                .orderId(1L)
+                .productId(1L)
+                .quantity(12)
+                .build();
+
+        when(productRepository.findByIdWithLock(1L))
+                .thenReturn(Optional.of(product));
+
+        // Then
+        assertThatThrownBy(() -> productService.reserveProduct(new ArrayList<>(List.of(request))))
+                .isInstanceOf(ProductOutOfStockException.class)
+                .hasMessage("Not enough items in stock");
+
+        verify(reservationRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void shouldLockProductsInAscendingOrder_onReserveProduct(){
+        // Given
+        Product product1 = Product.builder()
+                .id(1L)
+                .quantity(10)
+                .build();
+
+        Product product2 = Product.builder()
+                .id(2L)
+                .quantity(10)
+                .build();
+
+        ProductReserveRequest request2 = ProductReserveRequest.builder()
+                .productId(2L)
+                .orderId(1L)
+                .quantity(1)
+                .build();
+
+        ProductReserveRequest request1 = ProductReserveRequest.builder()
+                .productId(1L)
+                .orderId(1L)
+                .quantity(1)
+                .build();
+
+        when(productRepository.findByIdWithLock(1L))
+                .thenReturn(Optional.of(product1));
+
+        when(productRepository.findByIdWithLock(2L))
+                .thenReturn(Optional.of(product2));
+
+        // When
+        productService.reserveProduct(
+                new ArrayList<>(List.of(request2, request1))
+        );
+
+        // Then
+        InOrder inOrder = inOrder(productRepository);
+        inOrder.verify(productRepository).findByIdWithLock(1L);
+        inOrder.verify(productRepository).findByIdWithLock(2L);
     }
 }

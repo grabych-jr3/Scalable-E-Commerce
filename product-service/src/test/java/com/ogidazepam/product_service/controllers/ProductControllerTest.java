@@ -15,6 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.awt.*;
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
@@ -41,14 +42,14 @@ public class ProductControllerTest {
         ProductResponse dto1 = ProductResponse.builder()
                 .name("product1")
                 .description("description1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
         ProductResponse dto2 = ProductResponse.builder()
                 .name("product2")
                 .description("description2")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -70,7 +71,7 @@ public class ProductControllerTest {
         ProductResponse dto1 = ProductResponse.builder()
                 .name("product1")
                 .description("description1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -94,7 +95,7 @@ public class ProductControllerTest {
         ProductRequest dto = ProductRequest.builder()
                 .name("product1")
                 .description("description1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -112,7 +113,7 @@ public class ProductControllerTest {
         ProductRequest dto = ProductRequest.builder()
                 .name("product1")
                 .description("description1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -130,7 +131,7 @@ public class ProductControllerTest {
         ProductRequest dto = ProductRequest.builder()
                 .name("product1")
                 .description("description1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -146,7 +147,7 @@ public class ProductControllerTest {
         ProductRequest dto = ProductRequest.builder()
                 .name("product1")
                 .description("description1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 

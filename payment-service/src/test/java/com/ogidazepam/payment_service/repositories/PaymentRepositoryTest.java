@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.math.BigDecimal;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
@@ -24,7 +26,7 @@ public class PaymentRepositoryTest {
                 .paymentStatus(PaymentStatus.CREATED)
                 .checkoutId("session1")
                 .currency("pln")
-                .totalAmount(36500L)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         Payment payment2 = Payment.builder()
@@ -33,7 +35,7 @@ public class PaymentRepositoryTest {
                 .paymentStatus(PaymentStatus.CREATED)
                 .checkoutId("session2")
                 .currency("pln")
-                .totalAmount(36500L)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         Payment payment3 = Payment.builder()
@@ -42,7 +44,7 @@ public class PaymentRepositoryTest {
                 .paymentStatus(PaymentStatus.CREATED)
                 .checkoutId("session3")
                 .currency("pln")
-                .totalAmount(36500L)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         paymentRepository.save(payment1);
@@ -67,7 +69,7 @@ public class PaymentRepositoryTest {
                 .paymentStatus(PaymentStatus.CREATED)
                 .checkoutId("session1")
                 .currency("pln")
-                .totalAmount(36500L)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         Payment payment2 = Payment.builder()
@@ -76,7 +78,7 @@ public class PaymentRepositoryTest {
                 .paymentStatus(PaymentStatus.CREATED)
                 .checkoutId("session2")
                 .currency("pln")
-                .totalAmount(36500L)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         paymentRepository.save(payment1);

@@ -14,7 +14,9 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +38,7 @@ public class StripePaymentStrategy implements PaymentStrategy{
     }
 
     @Override
+    @Transactional
     public String checkout(String subject, Long orderId) throws StripeException {
 
         //* Check if order has already been completed
@@ -65,7 +68,7 @@ public class StripePaymentStrategy implements PaymentStrategy{
                 .paymentStatus(PaymentStatus.CREATED)
                 .checkoutId(session.getId())
                 .currency(session.getCurrency())
-                .totalAmount(session.getAmountTotal())
+                .totalAmount(BigDecimal.valueOf(session.getAmountTotal()).movePointLeft(2))
                 .orderId(orderId)
                 .customerName(subject)
                 .build();

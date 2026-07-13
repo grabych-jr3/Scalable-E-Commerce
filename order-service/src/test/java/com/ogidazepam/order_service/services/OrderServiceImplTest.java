@@ -18,10 +18,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
@@ -40,19 +42,20 @@ public class OrderServiceImplTest {
     @Captor
     private ArgumentCaptor<Orders> ordersArgumentCaptor;
 
+    //* findAllOrders(String subject)
     @Test
     void shouldReturnOrderResponseList(){
         // Given
         Orders order1 = Orders.builder()
                 .customerName("test@gmail.com")
-                .totalAmount(1200.0)
+                .totalAmount(BigDecimal.valueOf(1200))
                 .orderStatus(OrderStatus.COMPLETED)
                 .orderItems(List.of())
                 .build();
 
         Orders order2 = Orders.builder()
                 .customerName("test@gmail.com")
-                .totalAmount(1600.0)
+                .totalAmount(BigDecimal.valueOf(1600))
                 .orderStatus(OrderStatus.FAILED)
                 .orderItems(List.of())
                 .build();
@@ -73,6 +76,7 @@ public class OrderServiceImplTest {
         assertThat(dtos.get(1).totalAmount()).isEqualTo(order2.getTotalAmount());
     }
 
+    //* findOrder(Long id, String subject)
     @Test
     void shouldThrowException_whenOrderNotFound_onFindOrder(){
         when(ordersRepository.findByIdAndCustomerName(1L, "wrong@gmail.com"))
@@ -87,7 +91,7 @@ public class OrderServiceImplTest {
         // Given
         Orders order1 = Orders.builder()
                 .customerName("test@gmail.com")
-                .totalAmount(1200.0)
+                .totalAmount(BigDecimal.valueOf(1200))
                 .orderStatus(OrderStatus.COMPLETED)
                 .orderItems(List.of())
                 .build();
@@ -104,6 +108,7 @@ public class OrderServiceImplTest {
         assertThat(orderResponse.totalAmount()).isEqualTo(order1.getTotalAmount());
     }
 
+    //* createOrder(subject)
     @Test
     void shouldThrowException_whenCartIsEmpty_onCreateOrder(){
         when(cartServiceClient.getCartItems("test@gmail.com"))
@@ -120,14 +125,14 @@ public class OrderServiceImplTest {
         CartItemData dto1 = CartItemData.builder()
                 .productId(1L)
                 .productName("name1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(1)
                 .build();
 
         CartItemData dto2 = CartItemData.builder()
                 .productId(2L)
                 .productName("name2")
-                .price(10.0)
+                .price(BigDecimal.valueOf(10))
                 .quantity(2)
                 .build();
 
@@ -143,22 +148,26 @@ public class OrderServiceImplTest {
         Orders order = ordersArgumentCaptor.getValue();
 
         assertThat(order.getCustomerName()).isEqualTo("test@gmail.com");
-        assertThat(order.getTotalAmount()).isEqualTo(dto1.price() * dto1.quantity() + dto2.price() * dto2.quantity());
+        BigDecimal expected = dto1.price()
+                .multiply(BigDecimal.valueOf(dto1.quantity()))
+                        .add(dto2.price().multiply(BigDecimal.valueOf(dto2.quantity())));
+        assertThat(order.getTotalAmount()).isEqualByComparingTo(expected);
     }
 
+    //* getOrderItems(Long orderId)
     @Test
     void shouldReturnOrderItemResponseList(){
         // Given
         Orders order = Orders.builder()
                 .customerName("test@gmail.com")
                 .orderStatus(OrderStatus.PROCESSING)
-                .totalAmount(1500.0)
+                .totalAmount(BigDecimal.valueOf(1500))
                 .build();
 
         OrderItem item1 = OrderItem.builder()
                 .productName("name1")
                 .productId(1L)
-                .unitPrice(700.0)
+                .unitPrice(BigDecimal.valueOf(700))
                 .quantity(1)
                 .order(order)
                 .build();
@@ -166,7 +175,7 @@ public class OrderServiceImplTest {
         OrderItem item2 = OrderItem.builder()
                 .productName("name2")
                 .productId(2L)
-                .unitPrice(800.0)
+                .unitPrice(BigDecimal.valueOf(800))
                 .quantity(1)
                 .order(order)
                 .build();
@@ -200,6 +209,7 @@ public class OrderServiceImplTest {
                 () -> orderService.getOrderItems(1L));
     }
 
+    //* getOrderStatus(Long orderId)
     @Test
     void shouldThrowException_whenOrderNotFound_onGetOrderStatus(){
         when(ordersRepository.findById(1L)).thenReturn(Optional.empty());
@@ -214,7 +224,7 @@ public class OrderServiceImplTest {
         Orders order = Orders.builder()
                 .customerName("test@gmail.com")
                 .orderStatus(OrderStatus.PROCESSING)
-                .totalAmount(1500.0)
+                .totalAmount(BigDecimal.valueOf(1500))
                 .build();
 
         when(ordersRepository.findById(1L)).thenReturn(Optional.of(order));
@@ -226,7 +236,7 @@ public class OrderServiceImplTest {
         assertThat(orderStatus).isEqualTo("PR");
     }
 
-
+    //* completeOrder(Long orderId)
     @Test
     void shouldThrowException_whenOrderNotFound_onCompleteOrder(){
         when(ordersRepository.findById(1L)).thenReturn(Optional.empty());
@@ -241,7 +251,7 @@ public class OrderServiceImplTest {
         Orders order = Orders.builder()
                 .customerName("test@gmail.com")
                 .orderStatus(OrderStatus.PROCESSING)
-                .totalAmount(1500.0)
+                .totalAmount(BigDecimal.valueOf(1500))
                 .build();
 
         when(ordersRepository.findById(1L)).thenReturn(Optional.of(order));
@@ -251,5 +261,37 @@ public class OrderServiceImplTest {
 
         // Then
         assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.COMPLETED);
+    }
+
+    //* shouldFailOrder(Long orderId)
+    @Test
+    void shouldFailOrder(){
+        // Given
+        Orders order = Orders.builder()
+                .customerName("test@gmail.com")
+                .orderStatus(OrderStatus.PROCESSING)
+                .totalAmount(BigDecimal.valueOf(1500))
+                .build();
+
+        when(ordersRepository.findById(1L))
+                .thenReturn(Optional.of(order));
+
+        // When
+        orderService.failOrder(1L);
+
+        // Then
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.FAILED);
+    }
+
+    @Test
+    void shouldThrowException_whenOrderNotFound_onFailOrder(){
+        // Given
+        when(ordersRepository.findById(anyLong()))
+                .thenReturn(Optional.empty());
+
+        // When & Then
+        assertThatThrownBy(() -> orderService.failOrder(1L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Order not found");
     }
 }

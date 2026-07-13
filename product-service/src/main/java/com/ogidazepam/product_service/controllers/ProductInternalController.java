@@ -32,12 +32,6 @@ public class ProductInternalController {
         return new ResponseEntity<>(productResponses, HttpStatus.OK);
     }
 
-    @PostMapping("/reduce-quantity")
-    public ResponseEntity<Void> reduceQuantity(@RequestBody Map<Long, Integer> productMap){
-        productService.reduceQuantity(productMap);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
     @PostMapping("/reserve")
     public ResponseEntity<Void> reserveProduct(@RequestBody List<ProductReserveRequest> requests){
         productService.reserveProduct(requests);

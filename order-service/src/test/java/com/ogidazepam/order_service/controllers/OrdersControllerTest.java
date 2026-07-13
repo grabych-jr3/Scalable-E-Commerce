@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.Mockito.when;
@@ -35,13 +36,13 @@ public class OrdersControllerTest {
         OrderResponse dto1 = OrderResponse.builder()
                 .id(1L)
                 .orderStatus(OrderStatus.COMPLETED)
-                .totalAmount(3650.0)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         OrderResponse dto2 = OrderResponse.builder()
                 .id(1L)
                 .orderStatus(OrderStatus.PROCESSING)
-                .totalAmount(500.0)
+                .totalAmount(BigDecimal.valueOf(500))
                 .build();
 
         when(ordersService.findAllOrders("test@gmail.com")).thenReturn(List.of(dto1, dto2));
@@ -67,7 +68,7 @@ public class OrdersControllerTest {
         OrderResponse dto1 = OrderResponse.builder()
                 .id(1L)
                 .orderStatus(OrderStatus.COMPLETED)
-                .totalAmount(3650.0)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .build();
 
         when(ordersService.findOrder(1L, "test@gmail.com")).thenReturn(dto1);

@@ -120,16 +120,6 @@ public class ProductServiceImpl implements ProductService {
         inventoryReservationRepository.saveAll(reservations);
     }
 
-    @Override
-    @Transactional
-    public void reduceQuantity(Map<Long, Integer> quantityMap){
-        List<Product> products = productRepository.findAllById(quantityMap.keySet());
-
-        for (Product product : products){
-            product.setQuantity(product.getQuantity() - quantityMap.get(product.getId()));
-        }
-    }
-
     private ProductResponse toDto(Product product){
         return ProductResponse.builder()
                 .id(product.getId())

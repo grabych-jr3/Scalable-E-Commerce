@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,13 +23,13 @@ public class OrdersRepositoryTest {
     void shouldReturnAllOrdersByCustomerName(){
         Orders order1 = Orders.builder()
                 .customerName("test1@gmail.com")
-                .totalAmount(3650.0)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .orderStatus(OrderStatus.COMPLETED)
                 .build();
 
         Orders order2 = Orders.builder()
                 .customerName("test2@gmail.com")
-                .totalAmount(2750.0)
+                .totalAmount(BigDecimal.valueOf(2750))
                 .orderStatus(OrderStatus.FAILED)
                 .build();
 
@@ -47,7 +48,7 @@ public class OrdersRepositoryTest {
     void shouldReturnOrderByIdAndCustomerName(){
         Orders order1 = Orders.builder()
                 .customerName("test1@gmail.com")
-                .totalAmount(3650.0)
+                .totalAmount(BigDecimal.valueOf(3650))
                 .orderStatus(OrderStatus.COMPLETED)
                 .build();
 

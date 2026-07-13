@@ -1,5 +1,6 @@
 package com.ogidazepam.payment_service.utils;
 
+import com.ogidazepam.payment_service.exceptions.FailedOrderException;
 import com.ogidazepam.payment_service.exceptions.OrderAlreadyPaidException;
 import com.ogidazepam.payment_service.exceptions.ProductOutOfStockException;
 import com.ogidazepam.payment_service.models.dtos.OrderItemData;
@@ -36,55 +37,11 @@ public class OrderValidatorTest {
     }
 
     @Test
-    void shouldThrowException_whenProductOutOfStock_onValidateStock(){
-        // Given
-        OrderItemData dto = OrderItemData.builder()
-                .quantity(5)
-                .unitPrice(100.0)
-                .productName("name")
-                .productId(1L)
-                .build();
+    void shouldThrowException_whenStatusFailed_onValidateNotCompleted(){
+        String status = "FA";
 
-        ProductData productData = ProductData.builder()
-                .id(1L)
-                .name("name")
-                .price(100.0)
-                .quantity(4)
-                .build();
-
-        List<OrderItemData> items = List.of(dto);
-        Map<Long, ProductData> map = Map.of(1L, productData);
-
-
-        // When + Then
-        assertThatThrownBy(() -> orderValidator.validateStock(items, map))
-                .isInstanceOf(ProductOutOfStockException.class)
-                .hasMessage("Not enough product quantity in the store");
-    }
-
-    @Test
-    void shouldPassValidation_onValidateStock(){
-        // Given
-        OrderItemData dto = OrderItemData.builder()
-                .quantity(4)
-                .unitPrice(100.0)
-                .productName("name")
-                .productId(1L)
-                .build();
-
-        ProductData productData = ProductData.builder()
-                .id(1L)
-                .name("name")
-                .price(100.0)
-                .quantity(5)
-                .build();
-
-        List<OrderItemData> items = List.of(dto);
-        Map<Long, ProductData> map = Map.of(1L, productData);
-
-
-        // When + Then
-        assertThatCode(() -> orderValidator.validateStock(items, map))
-                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> orderValidator.validateNotCompleted(status))
+                .isInstanceOf(FailedOrderException.class)
+                .hasMessage("Failed order. Please create a new one");
     }
 }

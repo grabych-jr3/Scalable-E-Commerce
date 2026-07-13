@@ -16,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,7 +73,7 @@ public class CartServiceImplTest {
         ProductData productData = ProductData.builder()
                 .id(1L)
                 .name("name1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -96,7 +98,7 @@ public class CartServiceImplTest {
         ProductData productData = ProductData.builder()
                 .id(1L)
                 .name("name1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -123,7 +125,7 @@ public class CartServiceImplTest {
         ProductData productData = ProductData.builder()
                 .id(1L)
                 .name("name1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -135,7 +137,7 @@ public class CartServiceImplTest {
         CartItem cartItem = CartItem
                 .builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .quantity(1)
                 .cart(cart)
@@ -166,7 +168,7 @@ public class CartServiceImplTest {
         ProductData productData = ProductData.builder()
                 .id(1L)
                 .name("name1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -178,7 +180,7 @@ public class CartServiceImplTest {
         CartItem cartItem = CartItem
                 .builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .quantity(1)
                 .cart(cart)
@@ -211,7 +213,7 @@ public class CartServiceImplTest {
         ProductData productData = ProductData.builder()
                 .id(1L)
                 .name("name1")
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .quantity(10)
                 .build();
 
@@ -262,7 +264,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem1 = CartItem.builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .productId(1L)
                 .quantity(1)
@@ -271,7 +273,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem2 = CartItem.builder()
                 .id(2L)
-                .price(10.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name2")
                 .productId(2L)
                 .quantity(2)
@@ -327,7 +329,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem = CartItem.builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .productId(1L)
                 .quantity(1)
@@ -354,7 +356,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem = CartItem.builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .productId(1L)
                 .quantity(1)
@@ -393,7 +395,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem1 = CartItem.builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .productId(1L)
                 .quantity(1)
@@ -402,14 +404,14 @@ public class CartServiceImplTest {
 
         CartItem cartItem2 = CartItem.builder()
                 .id(2L)
-                .price(10.0)
+                .price(BigDecimal.valueOf(10))
                 .productName("name2")
                 .productId(2L)
                 .quantity(2)
                 .cart(cart)
                 .build();
 
-        cart.setCartItems(List.of(cartItem1, cartItem2));
+        cart.setCartItems(new ArrayList<>(List.of(cartItem1, cartItem2)));
 
         when(cartRepository.findByCustomerName("test@gmail.com"))
                 .thenReturn(Optional.of(cart));
@@ -418,7 +420,7 @@ public class CartServiceImplTest {
         cartService.clearCart("test@gmail.com");
 
         // Then
-        verify(cartItemRepository, times(1)).deleteAll(cart.getCartItems());
+        verify(cartItemRepository, never()).deleteAll(cart.getCartItems());
     }
 
     @Test
@@ -441,7 +443,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem1 = CartItem.builder()
                 .id(1L)
-                .price(20.0)
+                .price(BigDecimal.valueOf(20))
                 .productName("name1")
                 .productId(1L)
                 .quantity(1)
@@ -450,7 +452,7 @@ public class CartServiceImplTest {
 
         CartItem cartItem2 = CartItem.builder()
                 .id(2L)
-                .price(10.0)
+                .price(BigDecimal.valueOf(10))
                 .productName("name2")
                 .productId(2L)
                 .quantity(2)

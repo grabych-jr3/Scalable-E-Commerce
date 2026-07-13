@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -67,7 +68,7 @@ public class OrdersServiceImpl implements OrdersService{
 
         order.setOrderItems(orderItems);
 
-        double total_amount = countTotalAmount(orderItems);
+        BigDecimal total_amount = countTotalAmount(orderItems);
 
         order.setTotalAmount(total_amount);
 
@@ -110,11 +111,13 @@ public class OrdersServiceImpl implements OrdersService{
         orders.setOrderStatus(OrderStatus.FAILED);
     }
 
-    private double countTotalAmount(List<OrderItem> orderItems){
-        double total_amount = 0;
+    private BigDecimal countTotalAmount(List<OrderItem> orderItems){
+        BigDecimal total_amount = BigDecimal.ZERO;
 
         for(OrderItem orderItem : orderItems){
-            total_amount += orderItem.getUnitPrice() * orderItem.getQuantity();
+            total_amount = total_amount.add(
+                    orderItem.getUnitPrice().multiply(BigDecimal.valueOf(orderItem.getQuantity()))
+            );
         }
 
         return total_amount;

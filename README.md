@@ -41,6 +41,9 @@ The application consists of the following microservices:
 ### Payments
 + Stripe
 
+### Cache
++ Redis
+
 ### Build Tools
 + Maven
 

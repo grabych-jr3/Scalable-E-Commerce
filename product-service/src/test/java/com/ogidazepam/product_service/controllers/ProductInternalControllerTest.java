@@ -10,6 +10,7 @@ import com.ogidazepam.product_service.services.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -35,6 +36,9 @@ public class ProductInternalControllerTest {
 
     @MockitoBean
     private InventoryReservationService inventoryReservationService;
+
+    @MockitoBean
+    private CacheManager cacheManager;
 
     @Autowired
     private MockMvc mockMvc;

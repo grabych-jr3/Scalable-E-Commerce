@@ -1,5 +1,6 @@
 package com.ogidazepam.cart_service.config;
 
+import com.ogidazepam.cart_service.filters.RequestIdFilter;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +14,7 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import javax.crypto.SecretKey;
 
@@ -21,9 +23,11 @@ import javax.crypto.SecretKey;
 public class SecurityConfig {
 
     private final String secret;
+    private final RequestIdFilter requestIdFilter;
 
-    public SecurityConfig(@Value("${jwt.secret}") String secret) {
+    public SecurityConfig(@Value("${jwt.secret}") String secret, RequestIdFilter requestIdFilter) {
         this.secret = secret;
+        this.requestIdFilter = requestIdFilter;
     }
 
     @Bean
@@ -35,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers("/internal/**").permitAll())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(Customizer.withDefaults()))
+                .addFilterBefore(requestIdFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 

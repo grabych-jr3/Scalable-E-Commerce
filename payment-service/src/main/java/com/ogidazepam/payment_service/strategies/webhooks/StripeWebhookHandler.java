@@ -6,8 +6,10 @@ import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class StripeWebhookHandler implements PaymentWebhookHandler{
@@ -32,8 +34,8 @@ public class StripeWebhookHandler implements PaymentWebhookHandler{
                         .getObject()
                         .orElse(null);
                 if (session != null) {
+                    log.info("Payment completed for session {}", session.getId());
                     paymentCompletionService.handleSucceededEvent(session.getId());
-                    System.out.println("PAID");
                 }
                 break;
             case "payment_intent.payment_failed":
@@ -41,9 +43,12 @@ public class StripeWebhookHandler implements PaymentWebhookHandler{
                 var paymentIntent = (PaymentIntent) event.getDataObjectDeserializer().getObject().orElse(null);
                 if(paymentIntent != null){
                     String orderId = paymentIntent.getMetadata().get("orderId");
+                    log.warn(
+                            "Payment failed for order {}: {}",
+                            orderId,
+                            paymentIntent.getLastPaymentError().getMessage()
+                    );
                     paymentCompletionService.handleFailedEvent(Long.parseLong(orderId));
-                    System.out.println("FAILED");
-                    System.out.println("Reason: " + paymentIntent.getLastPaymentError().getMessage());
                 }
                 break;
             case "checkout.session.expired":
@@ -52,9 +57,18 @@ public class StripeWebhookHandler implements PaymentWebhookHandler{
                         .orElse(null);
 
                 if(expiredSession != null){
+                    log.warn(
+                            "Payment session {} expired",
+                            expiredSession.getId()
+                    );
                     paymentCompletionService.handleExpirationEvent(expiredSession.getId());
                 }
                 break;
+            default:
+                log.debug(
+                        "Ignoring unsupported Stripe webhook '{}'",
+                        event.getType()
+                );
         }
     }
 }

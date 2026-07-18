@@ -12,6 +12,7 @@ import com.ogidazepam.product_service.repositories.InventoryReservationRepositor
 import com.ogidazepam.product_service.repositories.ProductRepository;
 import com.ogidazepam.product_service.services.ProductService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "products")
@@ -52,6 +54,7 @@ public class ProductServiceImpl implements ProductService {
     public void saveNewProduct(ProductRequest dto) {
         Product product = toEntity(dto);
         productRepository.save(product);
+        log.info("Product {} was saved", product.getId());
     }
 
     @Override
@@ -65,6 +68,7 @@ public class ProductServiceImpl implements ProductService {
         existing.setDescription(dto.getDescription());
         existing.setPrice(dto.getPrice());
         existing.setQuantity(dto.getQuantity());
+        log.info("Product {} was updated", id);
     }
 
     @Override
@@ -74,6 +78,7 @@ public class ProductServiceImpl implements ProductService {
         Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         productRepository.delete(existing);
+        log.info("Product {} was removed", id);
     }
 
     @Override
@@ -106,6 +111,13 @@ public class ProductServiceImpl implements ProductService {
 
             // Перевіряємо кількість товарів
             if(product.getQuantity() < request.quantity()){
+                log.warn(
+                        "Failed to reserve product {} for order {}: requested {}, available {}",
+                        product.getId(),
+                        request.orderId(),
+                        request.quantity(),
+                        product.getQuantity()
+                );
                 throw new ProductOutOfStockException("Not enough items in stock");
             }
 
@@ -124,6 +136,11 @@ public class ProductServiceImpl implements ProductService {
             reservations.add(inventoryReservation);
         }
         inventoryReservationRepository.saveAll(reservations);
+        log.info(
+                "Reserved {} products for order {}",
+                reservations.size(),
+                reserveRequests.getFirst().orderId()
+        );
     }
 
     private ProductResponse toDto(Product product){

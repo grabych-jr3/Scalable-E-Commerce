@@ -22,9 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class CustomerController {
 
-    private final JwtService jwtService;
     private final CustomerService customerService;
-    private final AuthenticationManager authenticationManager;
 
     @PostMapping("/register")
     public ResponseEntity<Void> registerCustomer(@RequestBody @Valid CustomerRegister dto){
@@ -34,14 +32,7 @@ public class CustomerController {
 
     @PostMapping("/login")
     public ResponseEntity<String> authCustomer(@RequestBody @Valid CustomerLogin dto){
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        dto.getEmail(),
-                        dto.getPassword()
-                )
-        );
-
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        return new ResponseEntity<>(jwtService.generateToken(userDetails), HttpStatus.OK);
+        String jwt = customerService.login(dto);
+        return new ResponseEntity<>(jwt, HttpStatus.OK);
     }
 }

@@ -9,12 +9,14 @@ import com.ogidazepam.cart_service.models.entities.CartItem;
 import com.ogidazepam.cart_service.repositories.CartItemRepository;
 import com.ogidazepam.cart_service.repositories.CartRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CartServiceImpl implements CartService{
@@ -27,6 +29,7 @@ public class CartServiceImpl implements CartService{
     public void createCart(String username) {
         Cart cart = Cart.builder().customerName(username).build();
         cartRepository.save(cart);
+        log.info("Cart {} was created for user {}", cart.getId(), username);
     }
 
     @Override
@@ -35,6 +38,12 @@ public class CartServiceImpl implements CartService{
         ProductData productData = productServiceClient.retrieveProduct(dto.productId());
 
         if(productData.quantity() < dto.quantity()){
+            log.warn(
+                    "User {} failed to add Product {} (quantity {}) to cart: insufficient stock",
+                    subject,
+                    productData.id(),
+                    dto.quantity()
+            );
             throw new ProductOutOfStockException("Not enough items in store");
         }
 
@@ -46,6 +55,12 @@ public class CartServiceImpl implements CartService{
         if(existingCartItem.isPresent()){
             CartItem cartItem = existingCartItem.get();
             if((cartItem.getQuantity() + dto.quantity()) > productData.quantity()){
+                log.warn(
+                        "User {} failed to add Product {} (quantity {}) to cart: insufficient stock",
+                        subject,
+                        productData.id(),
+                        dto.quantity()
+                );
                 throw new ProductOutOfStockException("Not enough items in store");
             }
             cartItem.setQuantity(cartItem.getQuantity() + dto.quantity());
@@ -60,6 +75,12 @@ public class CartServiceImpl implements CartService{
 
             cartItemRepository.save(cartItem);
         }
+        log.info(
+                "User {} added Product {} (quantity {}) to cart",
+                subject,
+                productData.id(),
+                dto.quantity()
+        );
     }
 
     @Override
@@ -86,10 +107,21 @@ public class CartServiceImpl implements CartService{
 
         int productQuantity = productServiceClient.getQuantity(cartItem.getProductId());
         if(productQuantity < dto.quantity()){
+            log.warn(
+                    "User {} failed to change quantity of cart item {}: insufficient stock",
+                    subject,
+                    cartItem.getId()
+            );
             throw new ProductOutOfStockException("Not enough items in store");
         }
 
         cartItem.setQuantity(dto.quantity());
+        log.info(
+                "User {} changed quantity of cart item {} to {}",
+                subject,
+                cartItem.getId(),
+                dto.quantity()
+        );
     }
 
     @Override
@@ -99,6 +131,7 @@ public class CartServiceImpl implements CartService{
                 .orElseThrow(() -> new ResourceNotFoundException("Cart not found"));
 
         cart.getCartItems().clear();
+        log.info("User {} cleared cart {}", subject, cart.getId());
     }
 
     @Override

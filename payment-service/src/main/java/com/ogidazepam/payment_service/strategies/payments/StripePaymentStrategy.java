@@ -13,6 +13,7 @@ import com.ogidazepam.payment_service.utils.OrderValidator;
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class StripePaymentStrategy implements PaymentStrategy{
@@ -74,6 +76,13 @@ public class StripePaymentStrategy implements PaymentStrategy{
                 .build();
 
         paymentRepository.save(payment);
+        log.info(
+                "User {} created Payment {} with checkoutSession {} for Order {}",
+                subject,
+                payment.getId(),
+                payment.getCheckoutId(),
+                payment.getOrderId()
+        );
         return session.getUrl();
     }
 

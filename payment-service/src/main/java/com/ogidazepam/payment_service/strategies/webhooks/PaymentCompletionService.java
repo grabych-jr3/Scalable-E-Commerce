@@ -8,9 +8,11 @@ import com.ogidazepam.payment_service.models.entities.Payment;
 import com.ogidazepam.payment_service.models.enums.PaymentStatus;
 import com.ogidazepam.payment_service.repositories.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentCompletionService {
@@ -30,6 +32,12 @@ public class PaymentCompletionService {
 
         cartServiceClient.clearCart(payment.getCustomerName());
         productServiceClient.confirmSelling(payment.getOrderId());
+        log.info(
+                "User {} has successfully made the Payment {} for the Order {}",
+                payment.getCustomerName(),
+                payment.getId(),
+                payment.getOrderId()
+        );
     }
 
     @Transactional
@@ -38,6 +46,12 @@ public class PaymentCompletionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
 
         payment.setPaymentStatus(PaymentStatus.FAILED);
+        log.info(
+                "User {} failed the Payment {} for the Order {}",
+                payment.getCustomerName(),
+                payment.getId(),
+                payment.getOrderId()
+        );
     }
 
     @Transactional
@@ -48,5 +62,11 @@ public class PaymentCompletionService {
         payment.setPaymentStatus(PaymentStatus.EXPIRED);
         orderServiceClient.failOrder(payment.getOrderId());
         cartServiceClient.clearCart(payment.getCustomerName());
+        log.info(
+                "User {} expired the Payment {} for the Order {}",
+                payment.getCustomerName(),
+                payment.getId(),
+                payment.getOrderId()
+        );
     }
 }

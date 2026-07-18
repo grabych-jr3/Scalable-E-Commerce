@@ -2,10 +2,13 @@ package com.ogidazepam.user_service.services;
 
 import com.ogidazepam.user_service.exceptions.EmailAlreadyExistsException;
 import com.ogidazepam.user_service.feign.CartServiceClient;
+import com.ogidazepam.user_service.models.dtos.CustomerLogin;
 import com.ogidazepam.user_service.models.dtos.CustomerRegister;
 import com.ogidazepam.user_service.models.entities.Customer;
 import com.ogidazepam.user_service.models.enums.UserRole;
 import com.ogidazepam.user_service.repository.CustomerRepository;
+import com.ogidazepam.user_service.security.CustomUserDetails;
+import com.ogidazepam.user_service.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -13,6 +16,9 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,6 +36,12 @@ public class CustomerServiceImplTest {
 
     @Mock
     private CartServiceClient cartServiceClient;
+
+    @Mock
+    private JwtService jwtService;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
 
     @InjectMocks
     private CustomerServiceImpl customerService;
@@ -86,5 +98,39 @@ public class CustomerServiceImplTest {
 
         verify(customerRepository, never()).save(any());
         verify(cartServiceClient, never()).createCart(any());
+    }
+
+    @Test
+    void shouldSignInCustomer(){
+        // Given
+        CustomerLogin dto = CustomerLogin.builder()
+                .email("test@gmail.com")
+                .password("1234")
+                .build();
+
+        Customer customer = Customer.builder()
+                .email("test@gmail.com")
+                .password("1234")
+                .role(UserRole.USER)
+                .build();
+
+        CustomUserDetails userDetails = new CustomUserDetails(customer);
+
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                userDetails,
+                null,
+                userDetails.getAuthorities()
+        );
+
+        String jwt = "jwt-token";
+
+        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        when(jwtService.generateToken(userDetails)).thenReturn(jwt);
+
+        // When
+        String result = customerService.login(dto);
+
+        // Then
+        assertThat(result).isEqualTo(jwt);
     }
 }

@@ -25,5 +25,6 @@ public class Scheduler {
     public void processExpiredReservations() {
         productRepository.restockProductQuantity(LocalDateTime.now());
         inventoryReservationRepository.expireReservation(ReservationStatus.RESERVED, LocalDateTime.now());
+        log.info("Scheduler cleared expired reservations");
     }
 }

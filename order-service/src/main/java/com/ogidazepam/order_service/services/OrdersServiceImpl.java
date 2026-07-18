@@ -11,12 +11,14 @@ import com.ogidazepam.order_service.models.entities.Orders;
 import com.ogidazepam.order_service.models.enums.OrderStatus;
 import com.ogidazepam.order_service.repositories.OrdersRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrdersServiceImpl implements OrdersService{
@@ -47,6 +49,7 @@ public class OrdersServiceImpl implements OrdersService{
     public void createOrder(String subject) {
         List<CartItemData> cartItemDataList = cartServiceClient.getCartItems(subject);
         if (cartItemDataList.isEmpty()){
+            log.warn("User {} failed to create order: cart is empty", subject);
             throw new CartIsEmptyException("Cart is empty");
         }
 
@@ -73,6 +76,7 @@ public class OrdersServiceImpl implements OrdersService{
         order.setTotalAmount(total_amount);
 
         ordersRepository.save(order);
+        log.info("User {} created order {}", subject, order.getId());
     }
 
     @Override
@@ -100,6 +104,7 @@ public class OrdersServiceImpl implements OrdersService{
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         orders.setOrderStatus(OrderStatus.COMPLETED);
+        log.info("Order {} was completed", orderId);
     }
 
     @Override
@@ -109,6 +114,7 @@ public class OrdersServiceImpl implements OrdersService{
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         orders.setOrderStatus(OrderStatus.FAILED);
+        log.info("Order {} was failed", orderId);
     }
 
     private BigDecimal countTotalAmount(List<OrderItem> orderItems){
